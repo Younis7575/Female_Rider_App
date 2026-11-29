@@ -7,6 +7,8 @@ import '../../../core/network/api_client.dart';
 import '../../../core/network/api_envelope.dart';
 import '../../../core/storage/secure_store.dart';
 import '../data/auth_repository.dart';
+import '../../staff/data/staff_models.dart';
+import '../../staff/data/staff_repository.dart';
 import '../domain/user.dart';
 
 sealed class SessionState {
@@ -27,6 +29,12 @@ class SessionSignedIn extends SessionState {
   const SessionSignedIn(this.me);
   final MeResult me;
   AppUser get user => me.user;
+}
+
+/// Signed in as a customer-support agent (CSR): only the support inbox is available.
+class SessionStaff extends SessionState {
+  const SessionStaff(this.staff);
+  final StaffUser staff;
 }
 
 /// Hooks other layers (push, realtime, tracker) register to run on logout.
@@ -65,11 +73,16 @@ class SessionController extends Notifier<SessionState> {
       return state;
     }
     try {
+      if (await _storage.isStaff()) {
+        state = SessionStaff(await ref.read(staffRepositoryProvider).me());
+        return state;
+      }
       final me = await _auth.me();
       state = SessionSignedIn(me);
     } on ApiException catch (e) {
-      if (e.isUnauthenticated || e.code.startsWith('account_')) {
+      if (e.isUnauthenticated || e.code.startsWith('account_') || e.code == 'forbidden') {
         await _storage.writeToken(null);
+        await _storage.setStaff(false);
         state = SessionSignedOut(onboardingSeen: await _storage.onboardingSeen());
       } else {
         rethrow;
@@ -88,6 +101,14 @@ class SessionController extends Notifier<SessionState> {
     } catch (_) {
       state = SessionSignedIn(MeResult(user: result.user));
     }
+  }
+
+  /// Called after a CSR verifies the emailed login code.
+  Future<void> signInStaff(String token, StaffUser staff) async {
+    await _storage.writeToken(token);
+    await _storage.setStaff(true);
+    await _storage.setOnboardingSeen();
+    state = SessionStaff(staff);
   }
 
   Future<MeResult?> refreshMe() async {
@@ -141,10 +162,17 @@ class SessionController extends Notifier<SessionState> {
       }
       if (callServer) {
         try {
-          await _auth.logout(deviceToken: await _storage.fcmToken());
+          if (state is SessionStaff) {
+            final fcm = await _storage.fcmToken();
+            if (fcm != null) await ref.read(staffRepositoryProvider).removeDevice(fcm).catchError((_) {});
+            await ref.read(staffRepositoryProvider).logout();
+          } else {
+            await _auth.logout(deviceToken: await _storage.fcmToken());
+          }
         } catch (_) {}
       }
       await _storage.writeToken(null);
+      await _storage.setStaff(false);
       state = const SessionSignedOut(onboardingSeen: true);
     } finally {
       _loggingOut = false;
@@ -155,7 +183,7 @@ class SessionController extends Notifier<SessionState> {
   Future<void> clearLocal() => logout(callServer: false);
 
   void _handleUnauthorized() {
-    if (state is SessionSignedIn) {
+    if (state is SessionSignedIn || state is SessionStaff) {
       unawaited(logout(callServer: false));
     }
   }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -30,9 +32,22 @@ class _TicketScreenState extends ConsumerState<TicketScreen> {
   bool _sending = false;
   SupportTicket? _override;
   String? _attachment;
+  Timer? _poll;
+
+  @override
+  void initState() {
+    super.initState();
+    // Support replies arrive without leaving the screen.
+    _poll = Timer.periodic(const Duration(seconds: 8), (_) {
+      if (!mounted || _sending) return;
+      _override = null;
+      ref.invalidate(ticketProvider(widget.reference));
+    });
+  }
 
   @override
   void dispose() {
+    _poll?.cancel();
     _reply.dispose();
     super.dispose();
   }

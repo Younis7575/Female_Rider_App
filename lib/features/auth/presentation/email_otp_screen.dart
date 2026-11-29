@@ -9,6 +9,7 @@ import '../../../core/config/config_repository.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_envelope.dart';
 import '../../../core/router/redirect.dart';
+import '../../../core/router/routes.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/widgets.dart';
@@ -72,6 +73,12 @@ class _EmailOtpScreenState extends ConsumerState<EmailOtpScreen> {
       _error = null;
     });
     try {
+      if (_req.purpose == 'staff_login') {
+        final (token, staff) = await ref.read(authRepositoryProvider).verifyStaffCode(email: _req.email, code: code);
+        await ref.read(sessionProvider.notifier).signInStaff(token, staff);
+        if (mounted) context.go(Routes.staffInbox);
+        return;
+      }
       final result = await ref.read(authRepositoryProvider).verifyEmailCode(email: _req.email, code: code, purpose: _req.purpose);
       final session = ref.read(sessionProvider.notifier);
       await session.signIn(result);

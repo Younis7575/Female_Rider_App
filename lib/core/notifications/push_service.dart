@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/account/data/account_repository.dart';
 import '../../features/auth/presentation/session_controller.dart';
+import '../../features/staff/data/staff_repository.dart';
 import '../../features/chat/data/chat_repository.dart';
 import '../config/env.dart';
 import '../network/json.dart';
@@ -43,6 +44,9 @@ String routeForNotification(Map<String, dynamic> data, {bool driverMode = false}
       return tripId != null ? (driverMode ? Routes.driverTrip(tripId) : Routes.trip(tripId)) : Routes.home;
     case 'trip_call':
       return tripId != null ? Routes.tripCall(tripId, incoming: true) : (driverMode ? Routes.driverHome : Routes.home);
+    case 'staff_ticket':
+      final ref = asStringOrNull(data['ticket_id']);
+      return ref != null ? Routes.staffTicket(ref) : Routes.staffInbox;
     case 'trip_chat':
       return tripId != null ? Routes.tripChat(tripId) : (driverMode ? Routes.driverHome : Routes.home);
     case 'driver_trip':
@@ -225,7 +229,7 @@ class PushService {
         debugPrint('FCM token attempt ${attempt + 1} failed: $e');
       }
       await Future<void>.delayed(Duration(seconds: 2 + attempt * 2));
-      if (_ref.read(sessionProvider) is! SessionSignedIn) return;
+      if (!_signedIn) return;
     }
   }
 
@@ -239,13 +243,22 @@ class PushService {
     }
   }
 
+  bool get _signedIn {
+    final s = _ref.read(sessionProvider);
+    return s is SessionSignedIn || s is SessionStaff;
+  }
+
   Future<void> _register(String token) async {
     final storage = _ref.read(appStorageProvider);
     await storage.setFcmToken(token);
-    if (_ref.read(sessionProvider) is! SessionSignedIn) return;
+    if (!_signedIn) return;
     if (_registeredToken == token) return; // already registered for this session
     _registeredToken = token;
     try {
+      if (_ref.read(sessionProvider) is SessionStaff) {
+        await _ref.read(staffRepositoryProvider).registerDevice(token, Platform.isIOS ? 'ios' : 'android');
+        return;
+      }
       await _ref.read(accountRepositoryProvider).registerDevice(
             token: token,
             platform: Platform.isIOS ? 'ios' : 'android',
@@ -269,6 +282,7 @@ class PushService {
     final storage = _ref.read(appStorageProvider);
     final token = await storage.fcmToken();
     if (token == null) return;
+    if (_ref.read(sessionProvider) is SessionStaff) return; // removed in SessionController.logout
     try {
       await _ref.read(accountRepositoryProvider).removeDevice(token);
     } catch (_) {}
@@ -289,7 +303,9 @@ final pushServiceProvider = Provider<PushService>((ref) {
 final pushBinderProvider = Provider<void>((ref) {
   final push = ref.watch(pushServiceProvider);
   ref.listen<SessionState>(sessionProvider, (prev, next) {
-    if (next is SessionSignedIn && prev is! SessionSignedIn) {
+    final signedIn = next is SessionSignedIn || next is SessionStaff;
+    final was = prev is SessionSignedIn || prev is SessionStaff;
+    if (signedIn && !was) {
       unawaited(push.registerForSignedInUser());
     }
   }, fireImmediately: true);

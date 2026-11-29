@@ -3,6 +3,7 @@ import 'package:femalerider/core/router/redirect.dart';
 import 'package:femalerider/core/router/routes.dart';
 import 'package:femalerider/features/auth/domain/user.dart';
 import 'package:femalerider/features/auth/presentation/session_controller.dart';
+import 'package:femalerider/features/staff/data/staff_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/fakes.dart';
@@ -90,6 +91,17 @@ void main() {
       final s = signedIn(mode: 'driver', driverMode: false);
       expect(computeRedirect(s, Routes.driverHome), Routes.home);
       expect(homeFor(s.me), Routes.home);
+    });
+  });
+
+  group('staff (CSR) session', () {
+    test('is confined to the support inbox', () {
+      const staff = SessionStaff(StaffUser(id: 1, name: 'Sana', email: 'sana@femalerider.com'));
+      expect(computeRedirect(staff, Routes.splash), Routes.staffInbox);
+      expect(computeRedirect(staff, Routes.home), Routes.staffInbox);
+      expect(computeRedirect(staff, Routes.staffInbox), isNull);
+      expect(computeRedirect(staff, Routes.staffTicket('TKT-1')), isNull);
+      expect(routeForNotification({'screen': 'staff_ticket', 'ticket_id': 'TKT-1'}), Routes.staffTicket('TKT-1'));
     });
   });
 

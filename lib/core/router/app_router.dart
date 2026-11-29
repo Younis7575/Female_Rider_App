@@ -41,6 +41,8 @@ import '../../features/safety/presentation/safety_report_screen.dart';
 import '../../features/support/presentation/faq_screen.dart';
 import '../../features/support/presentation/legal_screen.dart';
 import '../../features/calls/presentation/trip_call_screen.dart';
+import '../../features/staff/presentation/staff_inbox_screen.dart';
+import '../../features/staff/presentation/staff_ticket_screen.dart';
 import '../../features/support/presentation/new_ticket_screen.dart';
 import '../../features/support/presentation/support_screen.dart';
 import '../../features/support/presentation/ticket_screen.dart';
@@ -137,6 +139,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         routes: [
           GoRoute(path: ':tripId', builder: (_, s) => TripDetailScreen(tripId: param(s, 'tripId')!)),
         ],
+      ),
+      GoRoute(
+        path: Routes.staffInbox,
+        builder: (_, _) => const StaffInboxScreen(),
+        routes: [GoRoute(path: 'ticket/:ref', builder: (_, s) => StaffTicketScreen(reference: param(s, 'ref')!))],
       ),
       GoRoute(path: '/chat/:tripId', builder: (_, s) => TripChatScreen(tripId: param(s, 'tripId')!)),
       GoRoute(

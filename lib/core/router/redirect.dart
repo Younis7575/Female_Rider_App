@@ -25,6 +25,9 @@ String? computeRedirect(SessionState session, String path) {
       if ((Routes.publicPaths.contains(path) && path != Routes.splash) || path.startsWith('/legal/')) return null;
       return onboardingSeen ? Routes.login : Routes.onboarding;
 
+    case SessionStaff():
+      return path == Routes.staffInbox || path.startsWith('${Routes.staffInbox}/') ? null : Routes.staffInbox;
+
     case SessionSignedIn(:final me):
       final u = me.user;
       // Leaving splash/auth once signed in.

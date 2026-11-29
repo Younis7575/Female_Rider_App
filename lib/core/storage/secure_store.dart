@@ -75,6 +75,7 @@ class AppStorage {
   final KeyValueStore _kv;
 
   static const _kToken = 'auth_token';
+  static const _kStaff = 'is_staff';
   static const _kDeviceId = 'device_id';
   static const _kOnboarding = 'onboarding_seen';
   static const _kFcmToken = 'fcm_token';
@@ -88,6 +89,10 @@ class AppStorage {
     _tokenCache = token;
     await _kv.write(_kToken, token);
   }
+
+  /// The stored token belongs to a customer-support agent (CSR), not a rider/driver.
+  Future<bool> isStaff() async => (await _kv.read(_kStaff)) == '1';
+  Future<void> setStaff(bool v) => _kv.write(_kStaff, v ? '1' : null);
 
   Future<bool> onboardingSeen() async => (await _kv.read(_kOnboarding)) == '1';
   Future<void> setOnboardingSeen() => _kv.write(_kOnboarding, '1');

@@ -3,6 +3,8 @@ import 'dart:io' show Platform;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_client.dart';
+import '../../../core/network/json.dart';
+import '../../staff/data/staff_models.dart';
 import '../domain/otp_args.dart';
 import '../domain/user.dart';
 
@@ -62,6 +64,13 @@ class AuthRepository {
       'device_name': _deviceName(),
     });
     return AuthResult.fromJson(env.dataMap);
+  }
+
+  /// Customer-support agent login (step 2).
+  Future<(String, StaffUser)> verifyStaffCode({required String email, required String code}) async {
+    final env = await _api.post('/auth/staff/verify', data: {'email': email, 'code': code, 'device_name': _deviceName()});
+    final d = env.dataMap;
+    return (asString(d['token']), StaffUser.fromJson(asMap(d['staff'])));
   }
 
   Future<EmailOtpResult> resendEmailCode({required String email, required String purpose}) async {
