@@ -163,7 +163,7 @@ class _AccountStatusScreenState extends ConsumerState<AccountStatusScreen> {
       ));
     } else if (e.canSubmit || const ['draft', 'rejected', 'more_info_required'].contains(e.status)) {
       widgets.add(AppButton(
-        label: e.status == 'draft' ? 'Verify your account' : 'Submit documents again',
+        label: e.status == 'draft' ? 'Are you Female ?' : 'Submit documents again',
         icon: Icons.upload_file_rounded,
         onPressed: () => context.push(Routes.verification),
       ));

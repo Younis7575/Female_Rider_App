@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../driver_onboarding/presentation/onboarding_providers.dart';
+import '../../../core/config/config_repository.dart';
 import '../../../core/location/app_map.dart';
 import '../../../core/location/driver_tracker.dart';
 import '../../../core/network/json.dart';
@@ -195,6 +196,7 @@ class _DriverHomeScreenState extends ConsumerState<DriverHomeScreen> {
                   if (dash.value != null) ...[
                     _BalanceBar(d: dash.value!),
                     const SizedBox(height: AppSpace.sm),
+                    _FreeRidesBanner(completed: dash.value!.totalCompletedTrips),
                   ],
                   _MapCard(controller: _map, tracker: tracker),
                   const SizedBox(height: AppSpace.sm),
@@ -815,6 +817,28 @@ class _GuardianPrompt extends ConsumerWidget {
         message: 'A family member gets your location on WhatsApp when you pick up and drop off riders.',
         action: 'Add guardian',
         onAction: () => context.push(Routes.driverGuardian),
+      ),
+    );
+  }
+}
+
+/// New drivers keep 100% of the fare on their first N completed rides.
+class _FreeRidesBanner extends ConsumerWidget {
+  const _FreeRidesBanner({required this.completed});
+  final int completed;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final free = ref.watch(appConfigProvider).freeCommissionRides;
+    final left = free - completed;
+    if (left <= 0) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpace.sm),
+      child: InfoBanner(
+        tone: StatusTone.success,
+        icon: Icons.celebration_rounded,
+        title: '$left commission-free ride${left == 1 ? '' : 's'} left',
+        message: 'Your first $free rides have no commission – you keep 100% of the fare.',
       ),
     );
   }

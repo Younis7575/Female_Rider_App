@@ -116,6 +116,8 @@ class AppConfig {
     this.termsUrl,
     this.privacyUrl,
     this.eligibilityPolicyUrl,
+    this.curfew = const RideCurfew(),
+    this.freeCommissionRides = 5,
   });
 
   final String appName;
@@ -149,6 +151,8 @@ class AppConfig {
   final String? termsUrl;
   final String? privacyUrl;
   final String? eligibilityPolicyUrl;
+  final RideCurfew curfew;
+  final int freeCommissionRides;
 
   Country get defaultCountry =>
       countries.firstWhere((c) => c.code == defaultCountryCode, orElse: () => countries.isNotEmpty ? countries.first : Country.pakistan);
@@ -197,6 +201,8 @@ class AppConfig {
       termsUrl: asStringOrNull(legal['terms_url']),
       privacyUrl: asStringOrNull(legal['privacy_url']),
       eligibilityPolicyUrl: asStringOrNull(legal['eligibility_policy_url']),
+      curfew: RideCurfew.fromJson(asMap(j['curfew'])),
+      freeCommissionRides: asInt(j['free_commission_rides'], 5),
     );
   }
 }
@@ -211,4 +217,36 @@ int compareVersions(String a, String b) {
     if (x != y) return x - y;
   }
   return 0;
+}
+
+/// Night safety curfew (Pakistan time): no new rides between [start] and [end].
+class RideCurfew {
+  const RideCurfew({this.enabled = false, this.start = '22:00', this.end = '06:00', this.message});
+  final bool enabled;
+  final String start;
+  final String end;
+  final String? message;
+
+  factory RideCurfew.fromJson(Json j) => RideCurfew(
+    enabled: asBool(j['enabled']),
+    start: asString(j['start'], '22:00'),
+    end: asString(j['end'], '06:00'),
+    message: asStringOrNull(j['message']),
+  );
+
+  static int _mins(String hhmm) {
+    final p = hhmm.split(':');
+    return (int.tryParse(p.first) ?? 0) * 60 + (p.length > 1 ? int.tryParse(p[1]) ?? 0 : 0);
+  }
+
+  /// Whether the curfew is in force at [at] (defaults to now), using Pakistan time (UTC+5).
+  bool activeAt([DateTime? at]) {
+    if (!enabled) return false;
+    final pk = (at ?? DateTime.now()).toUtc().add(const Duration(hours: 5));
+    final now = pk.hour * 60 + pk.minute;
+    final s = _mins(start), e = _mins(end);
+    return s <= e ? (now >= s && now < e) : (now >= s || now < e);
+  }
+
+  String get text => message ?? 'For your safety, new rides are not available between 10 PM and 6 AM.';
 }

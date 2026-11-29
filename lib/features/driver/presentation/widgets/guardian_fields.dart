@@ -85,6 +85,7 @@ class GuardianFields extends StatelessWidget {
             for (final r in relationships)
               DropdownMenuItem(value: r, child: Text(r)),
           ],
+          validator: (v) => v == null ? 'Required' : null,
           onChanged: (v) {
             c.relationship = v;
             onChanged?.call();

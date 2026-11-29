@@ -207,6 +207,7 @@ class _DriverRequestsScreenState extends ConsumerState<DriverRequestsScreen> {
             child: const DriverOnlineToggle(),
           ),
         if (rt != null && rt != RealtimeStatus.connected && tracker.online) const OfflineBanner(),
+        const CurfewBanner(padding: EdgeInsets.fromLTRB(AppSpace.md, AppSpace.md, AppSpace.md, 0)),
         Expanded(
           child: !tracker.online
               ? const EmptyState(

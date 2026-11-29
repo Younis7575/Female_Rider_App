@@ -3,6 +3,7 @@ library;
 
 export 'buttons.dart';
 export 'common.dart';
+export 'curfew_banner.dart';
 export 'dialogs.dart';
 export 'fare_stepper.dart';
 export 'image_source_sheet.dart';

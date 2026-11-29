@@ -521,6 +521,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
               ),
             ),
           ),
+          const CurfewBanner(padding: EdgeInsets.only(top: AppSpace.sm)),
           const SizedBox(height: AppSpace.sm),
           saved.maybeWhen(
             data: (list) => list.isEmpty

@@ -31,13 +31,16 @@ void main() {
     await pumpPlain(tester, Form(key: form, child: GuardianFields(controller: c)));
     expect(form.currentState!.validate(), isFalse);
     await tester.pump();
-    expect(find.text('Required'), findsNWidgets(2));
+    expect(find.text('Required'), findsNWidgets(3)); // name, relationship, number
     expect(find.text('Please confirm'), findsOneWidget);
 
     await tester.enterText(find.widgetWithText(TextFormField, 'Guardian name'), 'Ayesha');
     await tester.enterText(find.widgetWithText(TextFormField, 'Guardian WhatsApp number'), '0300 1234567');
     await tester.tap(find.byType(Checkbox));
     await tester.pump();
+    expect(form.currentState!.validate(), isFalse); // relationship still missing
+    c.relationship = 'Mother';
+    await pumpPlain(tester, Form(key: form, child: GuardianFields(controller: c)));
     expect(form.currentState!.validate(), isTrue);
     await disposeTree(tester);
   });
