@@ -435,6 +435,15 @@ class _CustomerRow extends StatelessWidget {
         const SizedBox(width: 4),
         TripChatIconButton(tripId: trip.id, unread: trip.chatUnread, onReturn: onChatReturn),
       ],
+      if (trip.chatEnabled && trip.callsEnabled) ...[
+        const SizedBox(width: 4),
+        IconButton.filledTonal(
+          tooltip: 'Call rider',
+          style: IconButton.styleFrom(backgroundColor: AppColors.successSoft, foregroundColor: AppColors.success),
+          onPressed: () => context.push(Routes.tripCall(trip.id)),
+          icon: const Icon(Icons.call_rounded),
+        ),
+      ],
       IconButton(tooltip: 'Support', onPressed: onSupport, icon: const Icon(Icons.support_agent_rounded)),
     ]);
   }

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'features/calls/presentation/incoming_call_watcher.dart';
 import 'core/location/driver_tracker.dart';
 import 'core/notifications/push_service.dart';
 import 'core/realtime/realtime_service.dart';
@@ -107,6 +108,7 @@ class _FemaleRiderAppState extends ConsumerState<FemaleRiderApp> with WidgetsBin
   Widget build(BuildContext context) {
     ref.watch(realtimeBinderProvider);
     ref.watch(pushBinderProvider);
+    ref.watch(incomingCallWatcherProvider);
     final router = ref.watch(routerProvider);
     // Polling fallback (no sockets): the driver heartbeat reports a newly assigned trip
     // (e.g. the customer accepted this driver's bid) — open it even without offer.accepted.

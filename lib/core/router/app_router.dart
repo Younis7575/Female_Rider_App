@@ -40,6 +40,7 @@ import '../../features/rides/presentation/matching_screen.dart';
 import '../../features/safety/presentation/safety_report_screen.dart';
 import '../../features/support/presentation/faq_screen.dart';
 import '../../features/support/presentation/legal_screen.dart';
+import '../../features/calls/presentation/trip_call_screen.dart';
 import '../../features/support/presentation/new_ticket_screen.dart';
 import '../../features/support/presentation/support_screen.dart';
 import '../../features/support/presentation/ticket_screen.dart';
@@ -138,6 +139,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         ],
       ),
       GoRoute(path: '/chat/:tripId', builder: (_, s) => TripChatScreen(tripId: param(s, 'tripId')!)),
+      GoRoute(
+        path: '/call/:tripId',
+        builder: (_, s) => TripCallScreen(tripId: param(s, 'tripId')!, incoming: s.uri.queryParameters['incoming'] == '1'),
+      ),
       GoRoute(path: Routes.notifications, builder: (_, _) => const NotificationsScreen()),
       GoRoute(
         path: Routes.support,

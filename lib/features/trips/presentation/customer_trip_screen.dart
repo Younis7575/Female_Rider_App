@@ -339,6 +339,19 @@ class _CustomerTripScreenState extends ConsumerState<CustomerTripScreen> {
           ),
           const SizedBox(width: AppSpace.xs),
         ],
+        if (t.chatEnabled && t.callsEnabled) ...[
+          Expanded(
+            child: _ActionTile(
+              icon: Icons.call_rounded,
+              label: 'Call',
+              onTap: () async {
+                await context.push(Routes.tripCall(t.id));
+                _refresh();
+              },
+            ),
+          ),
+          const SizedBox(width: AppSpace.xs),
+        ],
         Expanded(child: _ActionTile(icon: Icons.ios_share_rounded, label: 'Share', loading: _sharing, onTap: _share)),
         const SizedBox(width: AppSpace.xs),
         Expanded(child: _ActionTile(icon: Icons.support_agent_rounded, label: 'Support', onTap: () => context.push('${Routes.newTicket}?tripId=${t.id}'))),

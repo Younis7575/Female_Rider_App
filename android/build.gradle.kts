@@ -16,6 +16,14 @@ subprojects {
     project.layout.buildDirectory.value(newSubprojectBuildDir)
 }
 subprojects {
+    // Some plugins (e.g. Agora's iris_method_channel) still pin an old compileSdk.
+    afterEvaluate {
+        extensions.findByType(com.android.build.gradle.LibraryExtension::class.java)?.let { ext ->
+            if ((ext.compileSdk ?: 0) < 36) ext.compileSdk = 36
+        }
+    }
+}
+subprojects {
     project.evaluationDependsOn(":app")
 }
 

@@ -8,6 +8,8 @@
 	<string>FemaleRider uses your location to set your pickup point, find nearby drivers and show your trip on the map.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>In Driver mode, FemaleRider shares your location while you are online or on a trip so passengers can see you approaching, even when the app is in the background.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>FemaleRider uses the microphone for in-app calls between you and your rider or driver.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>FemaleRider uses the camera to capture your profile photo and verification documents.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

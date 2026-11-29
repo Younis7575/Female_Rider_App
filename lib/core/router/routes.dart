@@ -27,6 +27,7 @@ abstract final class Routes {
   static const historyBase = '/trips';
   static String tripDetail(String tripId) => '/trips/$tripId';
   static String tripChat(String tripId) => '/chat/$tripId';
+  static String tripCall(String tripId, {bool incoming = false}) => '/call/$tripId${incoming ? '?incoming=1' : ''}';
   static const notifications = '/notifications';
   static const support = '/support';
   static const newTicket = '/support/new';

@@ -51,6 +51,29 @@ android {
         multiDexEnabled = true
     }
 
+    // In-app calls are voice-only: drop Agora's video/AI extensions we never load.
+    packaging {
+        jniLibs {
+            excludes += listOf(
+                "lib/*/libagora_lip_sync_extension.so",
+                "lib/*/libagora_clear_vision_extension.so",
+                "lib/*/libagora_spatial_audio_extension.so",
+                "lib/*/libagora_face_capture_extension.so",
+                "lib/*/libagora_segmentation_extension.so",
+                "lib/*/libagora_audio_beauty_extension.so",
+                "lib/*/libagora_content_inspect_extension.so",
+                "lib/*/libagora_video_quality_analyzer_extension.so",
+                "lib/*/libagora_video_av1_encoder_extension.so",
+                "lib/*/libagora_face_detection_extension.so",
+                "lib/*/libagora_video_encoder_extension.so",
+                "lib/*/libagora_screen_capture_extension.so",
+                // Emulator-only ABIs
+                "lib/x86/**",
+                "lib/x86_64/**",
+            )
+        }
+    }
+
     signingConfigs {
         if (hasUploadKey) {
             create("release") {

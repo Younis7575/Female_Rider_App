@@ -41,6 +41,8 @@ String routeForNotification(Map<String, dynamic> data, {bool driverMode = false}
   switch (screen) {
     case 'trip':
       return tripId != null ? (driverMode ? Routes.driverTrip(tripId) : Routes.trip(tripId)) : Routes.home;
+    case 'trip_call':
+      return tripId != null ? Routes.tripCall(tripId, incoming: true) : (driverMode ? Routes.driverHome : Routes.home);
     case 'trip_chat':
       return tripId != null ? Routes.tripChat(tripId) : (driverMode ? Routes.driverHome : Routes.home);
     case 'driver_trip':

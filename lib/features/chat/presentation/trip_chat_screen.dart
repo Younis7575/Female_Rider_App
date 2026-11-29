@@ -2,12 +2,14 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/network/api_envelope.dart';
 import '../../../core/network/json.dart';
 import '../../../core/realtime/live_sync.dart';
 import '../../../core/realtime/realtime_service.dart';
+import '../../../core/router/routes.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/widgets.dart';
@@ -231,6 +233,16 @@ class _TripChatScreenState extends ConsumerState<TripChatScreen> {
             ]),
           ),
         ]),
+        actions: [
+          if (_canSend && (_trip?.callsEnabled ?? false))
+            IconButton(
+              key: const ValueKey('chat-call'),
+              tooltip: 'Call',
+              onPressed: () => context.push(Routes.tripCall(widget.tripId)),
+              icon: const Icon(Icons.call_rounded, color: AppColors.success),
+            ),
+          const SizedBox(width: 4),
+        ],
       ),
       body: _loading
           ? const LoadingView()

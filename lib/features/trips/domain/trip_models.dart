@@ -188,6 +188,8 @@ class Trip {
     this.createdAt,
     this.chatEnabled = false,
     this.chatUnread = 0,
+    this.callsEnabled = false,
+    this.call,
   });
 
   final String id;
@@ -234,6 +236,15 @@ class Trip {
   /// Customer ⇄ driver chat: writable while the trip is active.
   final bool chatEnabled;
   final int chatUnread;
+
+  /// In-app voice calling is configured on the server.
+  final bool callsEnabled;
+
+  /// Ringing or active call on this trip (null = none).
+  final TripCall? call;
+
+  /// The other person is calling the viewer right now.
+  bool get hasIncomingCall => call != null && call!.status == 'ringing' && call!.from != viewerRole;
 
   bool get isActive => TripStatus.active.contains(status);
   bool get isCompleted => status == TripStatus.completed;
@@ -283,6 +294,8 @@ class Trip {
         createdAt: createdAt,
         chatEnabled: chatEnabled,
         chatUnread: chatUnread,
+        callsEnabled: callsEnabled,
+        call: call,
       );
 
   factory Trip.fromJson(Json j) {
@@ -329,6 +342,8 @@ class Trip {
       createdAt: asDate(j['created_at']),
       chatEnabled: asBool(asMap(j['chat'])['enabled']),
       chatUnread: asInt(asMap(j['chat'])['unread']),
+      callsEnabled: asBool(j['calls_enabled']),
+      call: j['call'] is Map ? TripCall.fromJson(asMap(j['call'])) : null,
     );
   }
 }
@@ -404,4 +419,18 @@ class SosResult {
   final String? supportHours;
   final String? reference;
   final String? message;
+}
+
+class TripCall {
+  const TripCall({required this.id, required this.from, required this.status});
+  final String id;
+
+  /// "customer" or "driver" – who started the call.
+  final String from;
+
+  /// "ringing" or "active".
+  final String status;
+
+  factory TripCall.fromJson(Json j) =>
+      TripCall(id: asString(j['id']), from: asString(j['from']), status: asString(j['status'], 'ringing'));
 }

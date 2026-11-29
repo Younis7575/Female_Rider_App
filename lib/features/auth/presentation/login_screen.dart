@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/network/api_envelope.dart';
 import '../../../core/router/routes.dart';
@@ -113,6 +114,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       child: const Text('Create account'),
                     ),
                   ],
+                ),
+                Center(
+                  child: TextButton.icon(
+                    onPressed: () => launchUrl(Uri.parse('https://femalerider.mytechrcm.com/contact'), mode: LaunchMode.inAppBrowserView)
+                        .catchError((_) => false),
+                    icon: const Icon(Icons.support_agent_rounded, size: 18),
+                    label: const Text('Need help? Contact support'),
+                  ),
                 ),
               ],
             ),

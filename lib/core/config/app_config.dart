@@ -77,13 +77,18 @@ class LocationIntervals {
 }
 
 class SupportInfo {
-  const SupportInfo({this.hours = '', this.phone = '', this.email = ''});
+  const SupportInfo({this.hours = '', this.phone = '', this.email = '', this.whatsapp = ''});
   final String hours;
   final String phone;
   final String email;
+  final String whatsapp;
 
-  factory SupportInfo.fromJson(Json j) =>
-      SupportInfo(hours: asString(j['hours']), phone: asString(j['phone']), email: asString(j['email']));
+  factory SupportInfo.fromJson(Json j) => SupportInfo(
+    hours: asString(j['hours']),
+    phone: asString(j['phone']),
+    email: asString(j['email']),
+    whatsapp: asString(j['whatsapp']),
+  );
 }
 
 /// Parsed `GET /config` bootstrap payload.

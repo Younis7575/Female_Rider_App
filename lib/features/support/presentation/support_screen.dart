@@ -45,6 +45,15 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
           const SizedBox(height: 4),
           Text(support.hours.isEmpty ? 'Our team usually replies within a few hours.' : 'Support hours: ${support.hours}', style: AppText.bodySm),
           const SizedBox(height: AppSpace.md),
+          if (support.whatsapp.isNotEmpty) ...[
+            AppButton(
+              label: 'Chat on WhatsApp',
+              icon: Icons.chat_rounded,
+              height: 46,
+              onPressed: () => _launch(Uri.parse('https://wa.me/${support.whatsapp.replaceAll(RegExp(r'\D'), '')}?text=${Uri.encodeComponent('Hi FemaleRider support, I need help.')}')),
+            ),
+            const SizedBox(height: AppSpace.sm),
+          ],
           Row(children: [
             if (support.phone.isNotEmpty)
               Expanded(
